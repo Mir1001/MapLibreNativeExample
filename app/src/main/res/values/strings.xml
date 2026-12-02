@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MapLibreNativeExample</string>
+    <!-- Free vector style (no API key). Alternatives: https://demotiles.maplibre.org/style.json -->
+    <string name="map_style_url">https://tiles.openfreemap.org/styles/liberty</string>
+</resources>
