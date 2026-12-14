@@ -1,13 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Map pin; the tip sits on the bottom edge so iconAnchor="bottom" points at the coordinate. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="23.686956"
-    android:viewportHeight="23.686956"
-    android:tint="#FF00FF">
-  <group android:translateX="-0.15652174"
-      android:translateY="-0.15652174">
-      <path
-          android:fillColor="#0000FF"
-          android:pathData="M3,21h2v-2L3,19v2zM7,21h2v-2L7,19v2zM5,7L3,7v2h2L5,7zM3,17h2v-2L3,15v2zM9,3L7,3v2h2L9,3zM5,3L3,3v2h2L5,3zM17,3h-2v2h2L17,3zM19,9h2L21,7h-2v2zM19,3v2h2L21,3h-2zM15,21h2v-2h-2v2zM13,3h-2v8L3,11v2h8v8h2v-8h8v-2h-8L13,3zM19,21h2v-2h-2v2zM19,17h2v-2h-2v2z"/>
-  </group>
+    android:width="32dp"
+    android:height="42dp"
+    android:viewportWidth="16"
+    android:viewportHeight="21.2">
+    <group
+        android:translateX="-4"
+        android:translateY="-1.4">
+        <path
+            android:fillColor="@color/marker_red"
+            android:strokeColor="@color/marker_red_dark"
+            android:strokeWidth="0.8"
+            android:strokeLineJoin="round"
+            android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7z" />
+        <path
+            android:fillColor="@color/white"
+            android:pathData="M12,6.2a2.8,2.8 0,1 1,0 5.6a2.8,2.8 0,1 1,0 -5.6z" />
+    </group>
 </vector>

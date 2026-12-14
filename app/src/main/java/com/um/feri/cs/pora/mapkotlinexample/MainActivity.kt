@@ -5,20 +5,19 @@ import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.IntentFilter
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Path
 import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.Looper
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
+import androidx.annotation.DrawableRes
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -160,7 +159,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
         // Image must be added after the remote style loads (Builder.withImage gets lost with fromUri)
         map.setStyle(getString(R.string.map_style_url)) { style ->
-            style.addImage(ICON_POSITION, createPositionBitmap())
+            style.addImage(ICON_POSITION, bitmapFromDrawable(R.drawable.ic_position))
 
             symbolManager = SymbolManager(mapView, map, style).apply {
                 iconAllowOverlap = true
@@ -316,44 +315,10 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         if (moveLon) from.longitude + (Random.nextDouble() - 0.5) * RANDOM_STEP_DEG else from.longitude
     )
 
-    /** Classic map pin (oblaček) with semi-transparent magenta fill. */
-    private fun createPositionBitmap(): Bitmap {
-        val density = resources.displayMetrics.density
-        val width = (40 * density).toInt().coerceAtLeast(48)
-        val height = (56 * density).toInt().coerceAtLeast(68)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        val cx = width / 2f
-        val headRadius = width * 0.32f
-        val headCy = headRadius + width * 0.08f
-        val tipY = height - width * 0.04f
-
-        // Teardrop: circle + triangle to the tip
-        val pin = Path().apply {
-            addCircle(cx, headCy, headRadius, Path.Direction.CW)
-            moveTo(cx - headRadius * 0.72f, headCy + headRadius * 0.55f)
-            lineTo(cx, tipY)
-            lineTo(cx + headRadius * 0.72f, headCy + headRadius * 0.55f)
-            close()
-        }
-
-        paint.style = Paint.Style.FILL
-        paint.color = Color.argb(140, 255, 0, 255)
-        canvas.drawPath(pin, paint)
-
-        paint.style = Paint.Style.STROKE
-        paint.color = Color.argb(220, 180, 0, 180)
-        paint.strokeWidth = width * 0.045f
-        canvas.drawPath(pin, paint)
-
-        paint.style = Paint.Style.FILL
-        paint.color = Color.argb(200, 255, 255, 255)
-        canvas.drawCircle(cx, headCy, headRadius * 0.38f, paint)
-
-        return bitmap
-    }
+    /** MapLibre style images must be bitmaps; the same vector is used for the launcher icon. */
+    private fun bitmapFromDrawable(@DrawableRes resId: Int): Bitmap =
+        requireNotNull(ContextCompat.getDrawable(this, resId)) { "Drawable $resId not found" }
+            .toBitmap()
 
     /** Approximate circle around center (same role as OSMDroid Polygon.pointsAsCircle). */
     private fun circlePoints(center: LatLng, radiusMeters: Double, steps: Int = 64): List<LatLng> {
@@ -381,11 +346,14 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
         val manager = fillManager ?: return
         currentPoint = randomStep(currentPoint, moveLon = false)
         val radiusMeters = 40.0 + Random.nextInt(100)
+        val ink = ContextCompat.getColor(this, R.color.ink)
         manager.create(
             FillOptions()
                 .withLatLngs(listOf(circlePoints(currentPoint, radiusMeters)))
-                .withFillColor(ColorUtils.colorToRgbaString(Color.argb(60, 50, 50, 50)))
-                .withFillOutlineColor(ColorUtils.colorToRgbaString(Color.GREEN))
+                .withFillColor(
+                    ColorUtils.colorToRgbaString(Color.argb(60, Color.red(ink), Color.green(ink), Color.blue(ink)))
+                )
+                .withFillOutlineColor(ColorUtils.colorToRgbaString(ink))
         )
         mapLibreMap?.animateCamera(CameraUpdateFactory.newLatLng(currentPoint))
     }
@@ -421,7 +389,7 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
             path = manager.create(
                 LineOptions()
                     .withLatLngs(ArrayList(pathPoints))
-                    .withLineColor(ColorUtils.colorToRgbaString(Color.RED))
+                    .withLineColor(ColorUtils.colorToRgbaString(ContextCompat.getColor(this, R.color.marker_red)))
                     .withLineWidth(5f)
             )
         } else {

@@ -2,4 +2,13 @@
     <string name="app_name">MapLibreNativeExample</string>
     <!-- Free vector style (no API key). Alternatives: https://demotiles.maplibre.org/style.json -->
     <string name="map_style_url">https://tiles.openfreemap.org/styles/liberty</string>
+
+    <string name="label_lat">Lat</string>
+    <string name="label_lon">Lon</string>
+    <string name="unknown_coordinate">—</string>
+
+    <string name="btn_marker">Marker</string>
+    <string name="btn_area">Area</string>
+    <string name="btn_path">Path</string>
+    <string name="btn_compass">Compass</string>
 </resources>
